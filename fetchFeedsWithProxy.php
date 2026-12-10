@@ -493,7 +493,7 @@ function loadAppConfig() {
     return $cfg;
 }
 
-function createJsonFile($configKey, $filePath, $feedConfigs, $keywords, $excludeKeywords, &$statusReport) {
+function createJsonFile($configKey, $filePath, $feedConfigs, $keywords, $priorityKeywords, $excludeKeywords, &$statusReport) {
     $currentConfig = $feedConfigs[$configKey];
     $results = [];
     $prevGroupStatus = $statusReport['groups'][$configKey] ?? [];
@@ -817,6 +817,7 @@ function createJsonFile($configKey, $filePath, $feedConfigs, $keywords, $exclude
             'days_to_show' => $daysToShow,
             'max_items' => $maxItems,
             'last_updated' => date('c'),
+            'priority_keywords' => $priorityKeywords,
             'keywords' => $keywords,
             'exclude_keywords' => $excludeKeywords
         ],
@@ -918,10 +919,11 @@ try {
     $appConfig = loadAppConfig();
     $feedConfigs = $appConfig['groups'];
     $keywords = $appConfig['keywords'] ?? [];
+    $priorityKeywords = $appConfig['priority_keywords'] ?? [];
     $excludeKeywords = $appConfig['exclude_keywords'] ?? [];
 
-    createJsonFile('mitte', $jsonFilePathMitte, $feedConfigs, $keywords, $excludeKeywords, $statusReport);
-    createJsonFile('berlin', $jsonFilePathBerlin, $feedConfigs, $keywords, $excludeKeywords, $statusReport);
+    createJsonFile('mitte', $jsonFilePathMitte, $feedConfigs, $keywords, $priorityKeywords, $excludeKeywords, $statusReport);
+    createJsonFile('berlin', $jsonFilePathBerlin, $feedConfigs, $keywords, $priorityKeywords, $excludeKeywords, $statusReport);
 
     $totalDuration = round(microtime(true) - $runStartedAt, 2);
     $statusReport['last_run'] = date('c');

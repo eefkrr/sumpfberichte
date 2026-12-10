@@ -332,10 +332,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return new RegExp(`(?<![\\p{L}\\p{N}_])(?:${parts.join('|')})(?![\\p{L}\\p{N}_])`, 'iu');
     }
 
-    function highlightKeywords(title, keywordRegex, excludeRegex) {
-        if (!title || !keywordRegex) return '';
-        if (excludeRegex && excludeRegex.test(title)) return '';
-        return keywordRegex.test(title) ? 'highlight' : '';
+    function matchKeywords(title, priorityRegex, keywordRegex, excludeRegex) {
+        if (!title || (!priorityRegex && !keywordRegex)) return { highlightClass: '', isPriority: false };
+        if (excludeRegex && excludeRegex.test(title)) return { highlightClass: '', isPriority: false };
+        if (priorityRegex && priorityRegex.test(title)) return { highlightClass: 'highlight', isPriority: true };
+        if (keywordRegex && keywordRegex.test(title)) return { highlightClass: 'highlight', isPriority: false };
+        return { highlightClass: '', isPriority: false };
     }
 
     function createCollapsibleHeader(tagName, source, count, ul, extraClass = '') {
@@ -402,6 +404,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function getNormalizedArticles(data) {
         const articles = [];
         const daysToShow = data.config?.days_to_show || 10;
+        const priorityRegex = compileCombinedKeywordRegex(data.config?.priority_keywords || []);
         const keywordRegex = compileCombinedKeywordRegex(data.config?.keywords || []);
         const excludeRegex = compileCombinedExcludeRegex(data.config?.exclude_keywords || ['Grüne Woche']);
         const now = new Date();
@@ -423,6 +426,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     isError: true,
                     paywall: false,
                     isNew: false,
+                    isPriority: false,
                     highlightClass: ''
                 });
                 return;
@@ -442,7 +446,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (displaySource === 'BZ') {
                     title = fixBzGluedTitle(title);
                 }
-                const highlightClass = highlightKeywords(title, keywordRegex, excludeRegex);
+                const { highlightClass, isPriority } = matchKeywords(title, priorityRegex, keywordRegex, excludeRegex);
                 if (radarOnly && !highlightClass) return;
 
                 articles.push({
@@ -454,6 +458,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     isError: false,
                     paywall: Boolean(item.paywall),
                     isNew: prevVisit !== null && pubDate.getTime() > prevVisit,
+                    isPriority,
                     highlightClass
                 });
             });
@@ -553,6 +558,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (highlightedItems.length > 0) {
                     highlightedItems.sort((a, b) => {
                         if (a.isNew !== b.isNew) return a.isNew ? -1 : 1;
+                        if (a.isPriority !== b.isPriority) return a.isPriority ? -1 : 1;
                         return b.pubDate - a.pubDate;
                     });
 
