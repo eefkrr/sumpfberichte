@@ -522,6 +522,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 const highlightedItems = [];
                 Object.keys(grouped[dateStr]).forEach(source => {
                     const items = grouped[dateStr][source];
+                    if (radarOnly) {
+                        items.forEach(art => {
+                            if (art.highlightClass) highlightedItems.push(art);
+                        });
+                        return;
+                    }
+
                     const ul = document.createElement('ul');
                     ul.className = 'collapsible-content';
 
