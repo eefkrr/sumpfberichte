@@ -419,6 +419,50 @@ ul li a:hover {
     text-align: left;
 }
 
+.radar-box h3.collapsible-header {
+    border-top: none;
+    padding-top: 0;
+    margin: 0 0 6px 0;
+}
+
+.radar-box .article-count {
+    background-color: rgba(0, 137, 57, 0.14);
+    color: var(--primary-color);
+}
+
+.highlight-section li.radar-extra-item {
+    display: none;
+}
+
+.highlight-section.is-expanded li.radar-extra-item {
+    display: list-item;
+}
+
+.radar-more-btn {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 5px 10px;
+    font-size: 0.82em;
+    font-weight: 600;
+    color: var(--primary-color);
+    background-color: rgba(0, 137, 57, 0.1);
+    border: 1px solid rgba(0, 137, 57, 0.22);
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 0.15s ease;
+}
+
+.radar-more-btn:hover {
+    background-color: rgba(0, 137, 57, 0.18);
+}
+
+.radar-more-btn:focus-visible {
+    outline: 3px solid var(--link-color);
+    outline-offset: 2px;
+}
+
 .highlight-section li::before {
     color: var(--highlight-color);
 }

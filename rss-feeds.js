@@ -548,14 +548,24 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (a.isNew !== b.isNew) return a.isNew ? -1 : 1;
                         return b.pubDate - a.pubDate;
                     });
+
                     const radarBox = document.createElement('div');
                     radarBox.className = 'radar-box';
-                    const alertHeader = document.createElement('h3');
-                    alertHeader.textContent = '🎯 Schlagwort-Radar';
+
+                    const radarBody = document.createElement('div');
+                    radarBody.className = 'collapsible-content';
+
+                    const alertHeader = createCollapsibleHeader('h3', '🎯 Schlagwort-Radar', highlightedItems.length, radarBody);
                     const alertList = document.createElement('ul');
                     alertList.className = 'highlight-section';
-                    highlightedItems.forEach(item => {
+
+                    const RADAR_PREVIEW_LIMIT = 5;
+                    const newCount = highlightedItems.filter(it => it.isNew).length;
+                    const visibleLimit = radarOnly ? highlightedItems.length : Math.max(RADAR_PREVIEW_LIMIT, newCount);
+
+                    highlightedItems.forEach((item, idx) => {
                         const li = document.createElement('li');
+                        if (idx >= visibleLimit) li.classList.add('radar-extra-item');
                         const strong = document.createElement('strong');
                         strong.appendChild(safeLinkElement(item.link, item.title));
                         li.appendChild(strong);
@@ -566,7 +576,25 @@ document.addEventListener('DOMContentLoaded', () => {
                         li.appendChild(span);
                         alertList.appendChild(li);
                     });
-                    radarBox.append(alertHeader, alertList);
+
+                    radarBody.appendChild(alertList);
+
+                    const hiddenCount = highlightedItems.length - visibleLimit;
+                    if (hiddenCount > 0) {
+                        const moreBtn = document.createElement('button');
+                        moreBtn.type = 'button';
+                        moreBtn.className = 'radar-more-btn';
+                        moreBtn.setAttribute('aria-expanded', 'false');
+                        moreBtn.textContent = `+ ${hiddenCount} weitere anzeigen`;
+                        moreBtn.addEventListener('click', () => {
+                            const expanded = alertList.classList.toggle('is-expanded');
+                            moreBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+                            moreBtn.textContent = expanded ? 'Weniger anzeigen' : `+ ${hiddenCount} weitere anzeigen`;
+                        });
+                        radarBody.appendChild(moreBtn);
+                    }
+
+                    radarBox.append(alertHeader, radarBody);
                     dateBlock.insertBefore(radarBox, dateBlock.childNodes[1] || null);
                 }
                 frag.appendChild(dateBlock);
